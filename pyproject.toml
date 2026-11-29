@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "laser-portrait-plates"
+version = "1.0.0"
+description = "Face photo -> one-piece steel portrait plate DXF (LINE/ARC only) for laser cutting"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "opencv-python-headless>=4.8", "scikit-image", "shapely>=2", "ezdxf", "requests"]
+
+[project.optional-dependencies]
+gui = ["gradio>=4"]
+potrace = ["potracer"]   # GPL-2.0+: smoother outlines, ~20 % fewer DXF entities; optional
+
+[project.scripts]
+lpp = "lpp.pipeline:main"
+lpp-gui = "lpp.gui:main"
+
+[tool.setuptools]
+packages = ["lpp"]
+
+[tool.setuptools.package-data]
+lpp = ["prompts.json", "models/*.onnx", "models/LICENSE*"]

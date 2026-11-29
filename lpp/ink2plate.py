@@ -18,7 +18,7 @@ P = json.loads(sys.argv[1])
 IN, OUT = P["in"], P.get("out", "work/i")
 D_MM = P.get("d_mm", 300.0); THK = P.get("thk", 1.0); PX = P.get("px_mm", 6.0)
 MINW = P.get("min_metal_mm", max(1.2, 1.2 * THK))   # narrowest steel web
-MINH = P.get("min_hole_mm", max(0.7, 0.7 * THK))    # narrowest cut slot (E001)
+MINH = P.get("min_hole_mm", max(0.7, 0.7 * THK))    # narrowest cut slot (needs a small-hole cutting condition below the sheet thickness)
 BR = P.get("bridge_mm", MINW + 0.3)                 # bridge width
 RING = P.get("ring_mm", 9.0)
 SPECK = P.get("speck_mm2", 2.0)

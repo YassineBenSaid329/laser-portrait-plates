@@ -13,6 +13,11 @@ import sponsor
 LOGO = "data:image/png;base64," + base64.b64encode(open(os.path.join(HERE, sponsor.LOGO), "rb").read()).decode()
 SP_NAME = f"{sponsor.NAME} ({sponsor.SHORT})"
 SP_LINK = (f'<a href="{sponsor.URL}" target="_blank" rel="noopener">{SP_NAME}</a>' if sponsor.URL else f"<b>{SP_NAME}</b>")
+FB = getattr(sponsor, "FACEBOOK", None)
+FB_ICON = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><path fill="currentColor" '
+           'd="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 '
+           '0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>')
+FB_LINK = (f'<a href="{FB}" target="_blank" rel="noopener" aria-label="{sponsor.SHORT} on Facebook">{FB_ICON} Facebook</a>' if FB else "")
 
 # LIT design tokens (same as the LIT platform: colours from the logo, IBM Plex, light surfaces)
 CSS = """
@@ -26,9 +31,10 @@ footer { display: none !important; }
   padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .lit-brand { display: flex; align-items: center; gap: 12px; } .lit-brand img { height: 44px; width: auto; }
 .lit-brand b { display: block; font-size: 16px; color: var(--lit-ink); } .lit-brand span { font-size: 12.5px; color: var(--lit-muted); }
-.lit-sponsor { display: flex; align-items: center; gap: 8px; border: 1px solid var(--lit-border); border-radius: 999px; padding: 4px 12px 4px 6px;
+.lit-sponsor { text-decoration: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--lit-border); border-radius: 999px; padding: 4px 12px 4px 6px;
   font-size: 13px; color: var(--lit-ink-2); background: var(--lit-surface-2); }
 .lit-sponsor img { height: 26px; width: auto; } .lit-sponsor em { font-style: normal; color: var(--lit-muted); }
+.lit-sponsor:hover { border-color: var(--lit-accent); } .lit-sponsor b { color: var(--lit-ink); }
 .lit-sponsor a, .lit-foot a { color: var(--lit-accent); text-decoration: none; font-weight: 600; } .lit-sponsor a:hover, .lit-foot a:hover { color: var(--lit-accent-deep); }
 .lit-kerf { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--lit-copper); transform-origin: left; animation: litkerf 6s linear infinite; }
 @keyframes litkerf { 0% { transform: scaleX(0) } 85% { transform: scaleX(1) } 100% { transform: scaleX(1); opacity: 0 } }
@@ -44,6 +50,7 @@ footer { display: none !important; }
 .lit-legend { font-size: 13px; color: var(--lit-muted); } .lit-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid var(--lit-border); }
 .lit-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px; color: var(--lit-muted); font-size: 13px; }
 .lit-foot img { height: 34px; width: auto; }
+.lit-foot a { display: inline-flex; align-items: center; gap: 6px; } .lit-foot svg { display: inline-block; flex: none; }
 .lit-card input[type=text], .lit-card input[type=password], .lit-card textarea {
   border: 1px solid var(--lit-border) !important; border-radius: 6px !important; min-height: 42px; padding: 8px 10px !important; background: #fff !important; }
 .lit-num input[type=number] { border: 1px solid var(--lit-border) !important; border-radius: 6px !important; min-height: 42px; padding: 8px 10px !important; }
@@ -67,7 +74,7 @@ def _theme():
 
 TOP = f"""<div class="lit-top"><div class="lit-brand"><img src="{LOGO}" alt="{SP_NAME}">
 <div><b>Laser portrait plates</b><span>Face photo → one-piece steel plate → DXF</span></div></div>
-<div class="lit-sponsor"><img src="{LOGO}" alt=""><span><em>Official sponsor</em> · {SP_LINK}</span></div>
+<a class="lit-sponsor" href="{sponsor.URL or '#'}" target="_blank" rel="noopener"><img src="{LOGO}" alt=""><span><em>Official sponsor</em> · <b>{SP_NAME}</b></span></a>
 <div class="lit-kerf"></div></div>"""
 HERO = """<div class="lit-hero"><span class="lit-eyebrow">LIT · Portrait plates</span>
 <h1>From a face photo to a steel portrait you can cut today</h1>
@@ -75,7 +82,7 @@ HERO = """<div class="lit-hero"><span class="lit-eyebrow">LIT · Portrait plates
 A CAD designer may touch it up for a few minutes before cutting.</p>
 <ol class="lit-steps"><li><b>1</b>Photo</li><li><b>2</b>Drawings</li><li><b>3</b>Steel plates</li><li><b>4</b>Pick &amp; download DXF</li></ol></div>"""
 FOOT = f"""<div class="lit-foot"><img src="{LOGO}" alt="{SP_NAME}"><span>Official sponsor: {SP_LINK}</span>
-<span>·</span><a href="https://github.com/YassineBenSaid329/laser-portrait-plates" target="_blank" rel="noopener">Source &amp; paper (MIT)</a></div>"""
+<span>·</span>{FB_LINK}<span>·</span><a href="https://github.com/YassineBenSaid329/laser-portrait-plates" target="_blank" rel="noopener">Source &amp; paper (MIT)</a></div>"""
 
 def _run(photo, drawings, styles, n_seeds, d, thk, key, progress=gr.Progress()):
     out = tempfile.mkdtemp(prefix="lpp_"); logs = []

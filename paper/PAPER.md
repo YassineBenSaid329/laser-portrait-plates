@@ -2,7 +2,7 @@
 
 **Mohamed Yassine Ben Said** — with Claude (Anthropic) as research and engineering assistant
 Version 1.0 — November 2026 — code: `laser-portrait-plates` (MIT)
-Official sponsor: **Laser Industriel Tunisien (LIT)**
+Official sponsor: **[Laser Industriel Tunisien (LIT)](https://laserindustrieltunisien.tn/)**
 
 ---
 
@@ -219,7 +219,7 @@ photo (the author's), two drawings and their DXFs.
 
 ## Acknowledgements
 
-This work is sponsored by **Laser Industriel Tunisien (LIT)**, whose production constraints (one-piece plates, minimum
+This work is sponsored by **[Laser Industriel Tunisien (LIT)](https://laserindustrieltunisien.tn/)** (Sousse, Tunisia), whose production constraints (one-piece plates, minimum
 webs and holes for thin steel, controller-friendly DXF) shaped the method, and whose designer feedback on early plates led
 to the conversion study in Section 4.
 

@@ -1,7 +1,7 @@
 # laser-portrait-plates
 
-<p><a href="#official-sponsor"><img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="64"></a><br>
-<sub><b>Official sponsor: Laser Industriel Tunisien (LIT)</b></sub></p>
+<p><a href="https://laserindustrieltunisien.tn/"><img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="64"></a><br>
+<sub><b>Official sponsor: <a href="https://laserindustrieltunisien.tn/">Laser Industriel Tunisien (LIT)</a></b></sub></p>
 
 **Face photo → line-art drawing → one-piece steel portrait plate → DXF (LINE/ARC only) for a fibre laser.**
 
@@ -120,9 +120,14 @@ DXF. Details and measurements: [the paper](paper/PAPER.md).
 ## Official sponsor
 
 <a id="official-sponsor"></a>
-<img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="110">
+<a href="https://laserindustrieltunisien.tn/"><img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="110"></a>
 
-This project is sponsored by **Laser Industriel Tunisien (LIT)**, an industrial laser-cutting shop in Tunisia.
+This project is sponsored by **[Laser Industriel Tunisien (LIT)](https://laserindustrieltunisien.tn/)**, a laser-cutting and
+sheet-metal company in Akouda, Sousse, Tunisia: laser cutting (steel up to 10 mm, stainless up to 6 mm, aluminium up to
+4 mm), press bending, welding, surface treatment, shearing and tube bending.
+
+🌐 [laserindustrieltunisien.tn](https://laserindustrieltunisien.tn/) · Facebook: [Laser.industriel.tunisien](https://www.facebook.com/Laser.industriel.tunisien)
+
 The method was developed and checked against real shop constraints: one-piece plates, minimum webs and holes,
 and DXFs a production laser controller accepts. The app uses the LIT design system (copper from the LIT logo,
 IBM Plex type), shared with the other LIT tools (nesting, production follow-up).

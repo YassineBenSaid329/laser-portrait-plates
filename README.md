@@ -123,8 +123,10 @@ DXF. Details and measurements: [the paper](paper/PAPER.md).
 <a href="https://laserindustrieltunisien.tn/"><img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="110"></a>
 
 This project is sponsored by **[Laser Industriel Tunisien (LIT)](https://laserindustrieltunisien.tn/)**, a laser-cutting and
-sheet-metal company in Akouda, Sousse, Tunisia: laser cutting (steel up to 10 mm, stainless up to 6 mm, aluminium up to
-4 mm), press bending, welding, surface treatment, shearing and tube bending.
+sheet-metal company in Akouda, Sousse, Tunisia. Laser cutting runs on an **AMADA ENSIS 4020 AJ 3 kW fibre laser**:
+sheets up to 4,000 × 2,000 mm (cutting area 4,070 × 2,050 mm) and, per AMADA, up to 25 mm mild steel, 15 mm stainless
+steel, 12 mm aluminium, 8 mm brass and 6 mm copper (maximums depend on material quality and conditions). LIT also does
+press bending, welding, surface treatment, shearing and tube bending.
 
 🌐 [laserindustrieltunisien.tn](https://laserindustrieltunisien.tn/) · Facebook: [Laser.industriel.tunisien](https://www.facebook.com/Laser.industriel.tunisien)
 

@@ -72,10 +72,14 @@ def finish(res, out):
         if sp: z.write(sp, "SHEET.png")
     return sp, zp
 
+def runs_base():
+    """Where runs are kept: $LPP_RUNS or ~/lpp_runs."""
+    return os.path.abspath(os.environ.get("LPP_RUNS") or os.path.join(os.path.expanduser("~"), "lpp_runs"))
+
 def run_dir(base=None):
     """A permanent, dated folder for one run (default ~/lpp_runs/), never the system temp folder."""
     import datetime
-    base = base or os.environ.get("LPP_RUNS") or os.path.join(os.path.expanduser("~"), "lpp_runs")
+    base = base or runs_base()
     d = os.path.join(base, datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")); os.makedirs(d, exist_ok=True); return d
 
 def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print, step=None):

@@ -6,7 +6,7 @@ The API key typed here stays in memory for that run only; it is never saved.
 import os, sys, base64, shutil, inspect
 import gradio as gr
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from pipeline import convert_one, finish, run_dir
+from pipeline import convert_one, finish, run_dir, runs_base
 from draw_api import draw
 import sponsor
 
@@ -115,12 +115,17 @@ def _run(photo, drawings, styles, n_seeds, d, thk, key, progress=gr.Progress()):
             shutil.copy(src, dst); files.append(dst)
     elif photo:
         if not styles: raise gr.Error("Pick at least one style.")
+        if not ((key or "").strip() or os.environ.get("OPENROUTER_API_KEY")):
+            raise gr.Error("Enter your OpenRouter API key (or set OPENROUTER_API_KEY), or upload your own drawings.")
         files = []; seeds = list(range(int(n_seeds))); total = len(styles) * len(seeds); k = 0
         progress(0.02, desc="Sending the photo to the drawing model…")
         for st in styles:                                    # one drawing at a time so each one shows (and is saved) at once
             for sd in seeds:
                 progress(0.02 + 0.48 * k / total, desc=f"Drawing {k + 1} of {total} ({st}, seed {sd})")
-                files += draw(photo, os.path.join(out, "draw"), [st], [sd], key=(key or "").strip() or None, log=log)
+                try:
+                    files += draw(photo, os.path.join(out, "draw"), [st], [sd], key=(key or "").strip() or None, log=log)
+                except RuntimeError as e:
+                    raise gr.Error(str(e))
                 k += 1
                 yield view([(f, "drawing: " + os.path.splitext(os.path.basename(f))[0]) for f in files])
         if not files: raise gr.Error("No drawing came back: " + " | ".join(logs[-2:]))
@@ -171,7 +176,9 @@ with gr.Blocks(title="Laser portrait plates · LIT") as app:
     ev.failure(reset, None, go, js=BUSY_OFF, queue=False)            # error (e.g. no photo): never leave the app looking stuck
 
 def main():
-    kw = dict(server_name=os.environ.get("LPP_HOST", "127.0.0.1"), server_port=int(os.environ.get("LPP_PORT", 7860)))
+    os.makedirs(runs_base(), exist_ok=True)
+    kw = dict(server_name=os.environ.get("LPP_HOST", "127.0.0.1"), server_port=int(os.environ.get("LPP_PORT", 7860)),
+              allowed_paths=[runs_base()])      # results live in ~/lpp_runs, outside Gradio's default folders
     lp = inspect.signature(app.launch).parameters
     if "theme" in lp: kw.update(theme=_theme(), css=CSS)                 # Gradio 6+
     else: app.theme, app.css = _theme(), CSS                            # Gradio 4/5

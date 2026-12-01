@@ -1,5 +1,8 @@
 # laser-portrait-plates
 
+<p><a href="#official-sponsor"><img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="64"></a><br>
+<sub><b>Official sponsor: Laser Industriel Tunisien (LIT)</b></sub></p>
+
 **Face photo → line-art drawing → one-piece steel portrait plate → DXF (LINE/ARC only) for a fibre laser.**
 
 ![photo to plate](paper/figures/fig1_pipeline.png)
@@ -13,13 +16,32 @@ Read the research paper: [`paper/PAPER.md`](paper/PAPER.md).
 
 ## Install
 
-Python 3.10–3.12:
+Needs Python 3.10–3.12 and git. Always install into a **virtual environment** (Ubuntu 23.04+ and Debian 12+ refuse
+`pip install` into the system Python with `error: externally-managed-environment`).
+
+**Linux / macOS**
 
 ```bash
+sudo apt install -y python3-venv python3-full      # Ubuntu/Debian, once (macOS: skip)
 git clone https://github.com/YassineBenSaid329/laser-portrait-plates
 cd laser-portrait-plates
-pip install -e ".[gui,potrace]"  # drop gui for the command line only; see Licences about potrace
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[gui,potrace]"                    # drop gui for the command line only; see Licences about potrace
 ```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/YassineBenSaid329/laser-portrait-plates
+cd laser-portrait-plates
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[gui,potrace]"
+```
+
+Every new terminal: `cd laser-portrait-plates` and activate the environment again
+(`source .venv/bin/activate`, or `.venv\Scripts\Activate.ps1` on Windows) before running `lpp` or `lpp-gui`.
 
 ## Use
 
@@ -28,6 +50,8 @@ pip install -e ".[gui,potrace]"  # drop gui for the command line only; see Licen
 ```bash
 lpp-gui                           # opens http://127.0.0.1:7860
 ```
+
+![The web app](docs/app_screenshot.png)
 
 Upload a photo, choose the styles and how many drawings per style, enter your OpenRouter key (kept in memory
 only), press **Make plates**. You get every plate on screen and a zip of the DXFs. Already have drawings?
@@ -93,6 +117,16 @@ DXF. Details and measurements: [the paper](paper/PAPER.md).
 
 `examples/`: the author's photo, two drawings (sten, comic) and their DXFs/previews.
 
+## Official sponsor
+
+<a id="official-sponsor"></a>
+<img src="docs/logo_lit.png" alt="Laser Industriel Tunisien (LIT)" height="110">
+
+This project is sponsored by **Laser Industriel Tunisien (LIT)**, an industrial laser-cutting shop in Tunisia.
+The method was developed and checked against real shop constraints: one-piece plates, minimum webs and holes,
+and DXFs a production laser controller accepts. The app uses the LIT design system (copper from the LIT logo,
+IBM Plex type), shared with the other LIT tools (nesting, production follow-up).
+
 ## Licences
 
 * Code: MIT ([LICENSE](LICENSE)).
@@ -102,6 +136,7 @@ DXF. Details and measurements: [the paper](paper/PAPER.md).
   smoother and the DXF has about 20 % fewer entities (475 vs 597 on the sten example); without it a built-in
   tracer is used and every check still passes.
 * The example photo is the author's own and is shared for demonstration only: please don't reuse it.
+* The LIT name and logo belong to Laser Industriel Tunisien; they are not covered by the MIT licence.
 
 ## Status
 

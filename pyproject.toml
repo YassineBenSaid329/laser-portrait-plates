@@ -23,4 +23,4 @@ lpp-gui = "lpp.gui:main"
 packages = ["lpp"]
 
 [tool.setuptools.package-data]
-lpp = ["prompts.json", "models/*.onnx", "models/LICENSE*"]
+lpp = ["prompts.json", "models/*.onnx", "models/LICENSE*", "assets/*.png"]

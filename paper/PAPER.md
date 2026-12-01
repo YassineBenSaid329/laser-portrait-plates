@@ -2,6 +2,7 @@
 
 **Mohamed Yassine Ben Said** — with Claude (Anthropic) as research and engineering assistant
 Version 1.0 — November 2026 — code: `laser-portrait-plates` (MIT)
+Official sponsor: **Laser Industriel Tunisien (LIT)**
 
 ---
 
@@ -215,6 +216,12 @@ style costs about US$0.12 on the API, or about 20–25 minutes on a free Kaggle 
 web app `lpp-gui`. The Kaggle notebook in `notebooks/` produces drawings and plates on a free GPU without any
 API key. All plates in this paper were produced with the released code; the examples folder holds the input
 photo (the author's), two drawings and their DXFs.
+
+## Acknowledgements
+
+This work is sponsored by **Laser Industriel Tunisien (LIT)**, whose production constraints (one-piece plates, minimum
+webs and holes for thin steel, controller-friendly DXF) shaped the method, and whose designer feedback on early plates led
+to the conversion study in Section 4.
 
 ## References
 

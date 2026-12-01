@@ -15,7 +15,7 @@ def _save(b64_or_url, path):
 def draw(photo, outdir, styles=("sten", "comic"), seeds=(0, 1, 2, 3), key=None, steps=4, guidance=1.0, log=print, step=None):
     """One drawing per (style, seed). Returns the list of written PNG paths."""
     key = key or os.environ.get("OPENROUTER_API_KEY")
-    if not key: raise RuntimeError("No API key: set OPENROUTER_API_KEY (or use --provider none with your own drawings)")
+    if not key: raise RuntimeError("No API key: set OPENROUTER_API_KEY, or convert drawings you already have with `lpp convert`.")
     os.makedirs(outdir, exist_ok=True)
     import sys, cv2; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from faces import face_crop
     face, found = face_crop(cv2.imread(photo))
@@ -32,9 +32,17 @@ def draw(photo, outdir, styles=("sten", "comic"), seeds=(0, 1, 2, 3), key=None, 
                     "steps": steps, "guidance": guidance, "input_references": [{"type": "image_url", "image_url": {"url": data_url}}]}
             try:
                 r = requests.post("https://openrouter.ai/api/v1/images", headers=H, json=body, timeout=300); j = r.json()
+                if r.status_code in (401, 403):            # bad, expired or revoked key: stop at once, no point trying the rest
+                    msg = str((j.get("error") or {}).get("message") or j.get("message") or "")
+                    raise KeyError("OpenRouter rejected the API key (" + (msg or f"HTTP {r.status_code}") + "). "
+                                   "Create a new key at openrouter.ai/keys, or use drawings you already have.")
+                if r.status_code == 402:
+                    raise KeyError("OpenRouter: not enough credit on this key (HTTP 402). Add credit or raise the key's limit.")
                 d = (j.get("data") or [{}])[0]; img = d.get("b64_json") or d.get("url")
                 if r.status_code != 200 or not img: raise RuntimeError(f"HTTP {r.status_code}: {str(j.get('error', j))[:200]}")
                 _save(img, path); out.append(path); log(f"drew {os.path.basename(path)} in {time.time() - t:.1f}s")
+            except KeyError as e:
+                raise RuntimeError(e.args[0])
             except Exception as e:
                 log(f"drawing {st} seed {sd} failed: {e}")
     return out

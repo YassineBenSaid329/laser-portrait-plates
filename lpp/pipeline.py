@@ -105,7 +105,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "run":
         sys.path.insert(0, HERE); from draw_api import draw
-        drawings = draw(a.input, os.path.join(a.out, "draw"), a.styles.split(","), [int(s) for s in a.seeds.split(",")])
+        try:
+            drawings = draw(a.input, os.path.join(a.out, "draw"), a.styles.split(","), [int(s) for s in a.seeds.split(",")])
+        except RuntimeError as e:
+            sys.exit(f"error: {e}")
     else:
         drawings = [a.input] if os.path.isfile(a.input) else glob.glob(os.path.join(a.input, "*.png")) + glob.glob(os.path.join(a.input, "*.jpg"))
     if not drawings: sys.exit("no drawings to convert")

@@ -12,7 +12,7 @@ def _save(b64_or_url, path):
     if b64_or_url.startswith("http"): open(path, "wb").write(requests.get(b64_or_url, timeout=120).content)
     else: open(path, "wb").write(base64.b64decode(b64_or_url))
 
-def draw(photo, outdir, styles=("sten", "comic"), seeds=(0, 1, 2, 3), key=None, steps=4, guidance=1.0, log=print):
+def draw(photo, outdir, styles=("sten", "comic"), seeds=(0, 1, 2, 3), key=None, steps=4, guidance=1.0, log=print, step=None):
     """One drawing per (style, seed). Returns the list of written PNG paths."""
     key = key or os.environ.get("OPENROUTER_API_KEY")
     if not key: raise RuntimeError("No API key: set OPENROUTER_API_KEY (or use --provider none with your own drawings)")
@@ -23,8 +23,9 @@ def draw(photo, outdir, styles=("sten", "comic"), seeds=(0, 1, 2, 3), key=None, 
     cv2.imwrite(os.path.join(outdir, "_input_768.jpg"), face, [cv2.IMWRITE_JPEG_QUALITY, 95])
     data_url = "data:image/jpeg;base64," + base64.b64encode(cv2.imencode(".jpg", face, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()).decode()
     H = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}; out = []
-    for st in styles:
-        for sd in seeds:
+    jobs = [(st, sd) for st in styles for sd in seeds]
+    for k, (st, sd) in enumerate(jobs):
+            if step: step(k, len(jobs), f"Drawing {k + 1} of {len(jobs)} ({st}, seed {sd})")
             path = os.path.join(outdir, f"{st}_s{sd}.png"); t = time.time()
             # /images keeps the input size ("auto") and accepts the klein sampling settings (4 steps, guidance 1)
             body = {"model": MODEL, "prompt": PROMPTS[st], "n": 1, "seed": int(sd), "aspect_ratio": "auto",

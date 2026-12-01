@@ -13,21 +13,23 @@ def _tool(name, *args):
     r = subprocess.run([PY, os.path.join(HERE, name), *map(str, args)], capture_output=True, text=True)
     return r.stdout, r.stderr
 
-def convert_one(drawing, outdir, d=300.0, thk=1.0, spike=2.2, tol=0.15, log=print):
+def convert_one(drawing, outdir, d=300.0, thk=1.0, spike=2.2, tol=0.15, log=print, sub=None):
     """One drawing -> checked plate. Returns a result dict (with a preview image)."""
     sys.path.insert(0, HERE); from head import head_only
     n = os.path.splitext(os.path.basename(drawing))[0]
     hd = os.path.join(outdir, "head"); pl = os.path.join(outdir, "plates"); os.makedirs(hd, exist_ok=True); os.makedirs(pl, exist_ok=True)
-    img, _ = head_only(cv2.imread(drawing)); h = os.path.join(hd, n + ".png"); cv2.imwrite(h, img)
+    sub = sub or (lambda f, msg: None)
+    sub(0.0, "keeping head and neck"); img, _ = head_only(cv2.imread(drawing)); h = os.path.join(hd, n + ".png"); cv2.imwrite(h, img)
     base = os.path.join(pl, f"{n}_D{d:g}_{thk:g}mm")
-    so, se = _tool("ink2plate.py", json.dumps({"in": h, "out": base, "d_mm": d, "thk": thk, "spike_mm": spike}))
+    sub(0.1, "ink to steel, joining strokes"); so, se = _tool("ink2plate.py", json.dumps({"in": h, "out": base, "d_mm": d, "thk": thk, "spike_mm": spike}))
     try: conv = json.loads(so.strip().splitlines()[-1])
     except Exception: log(f"{n}: conversion failed: {se[-300:]}"); return None
+    sub(0.55, "fitting lines and arcs")
     try: import potrace; trace = "potrace"          # optional extra (GPL): smoother outline, fewer entities
     except ImportError: trace = "raster"
     _tool("arcfit.py", json.dumps({"in": base + ".npz", "out": base + ".dxf", "tol": tol, "trace": trace}))
     minw, minh = max(1.2, 1.2 * thk) * 0.9, max(0.7, 0.7 * thk) * 0.9
-    so, _ = _tool("verify.py", base + ".dxf", base + ".npz", minw, minh)
+    sub(0.85, "checking the DXF"); so, _ = _tool("verify.py", base + ".dxf", base + ".npz", minw, minh)
     try: ver = json.loads(so[so.index("{"):])
     except Exception: ver = {}
     drop, _ = _tool("dropcheck.py", base + ".dxf"); cs, _ = _tool("cutstats.py", base + ".dxf")
@@ -59,9 +61,13 @@ def sheet(results, path):
     rows = [np.hstack([r_, np.full((r_.shape[0], rows[0].shape[1] - r_.shape[1], 3), 255, np.uint8)]) for r_ in rows]
     cv2.imwrite(path, np.vstack(rows)); return path
 
-def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print):
-    os.makedirs(out, exist_ok=True)
-    res = [r for r in (convert_one(f, out, d, thk, spike, log=log) for f in sorted(drawings)) if r]
+def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print, step=None):
+    os.makedirs(out, exist_ok=True); drawings = sorted(drawings); res = []
+    for k, f in enumerate(drawings):
+        nm = os.path.splitext(os.path.basename(f))[0]
+        sub = (lambda fr, msg, k=k, nm=nm: step(k + fr, len(drawings), f"Plate {k + 1} of {len(drawings)} ({nm}): {msg}")) if step else None
+        r = convert_one(f, out, d, thk, spike, log=log, sub=sub)
+        if r: res.append(r)
     json.dump(res, open(os.path.join(out, "results.json"), "w"), indent=1)
     sp = sheet(res, os.path.join(out, "SHEET.png"))
     zp = os.path.join(out, "plates_dxf.zip")

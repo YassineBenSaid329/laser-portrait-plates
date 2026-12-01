@@ -24,9 +24,10 @@ CSS = """
 :root, .dark { --lit-bg:#EEF0F3; --lit-surface:#FFFFFF; --lit-surface-2:#F6F7F9; --lit-ink:#16191D; --lit-ink-2:#3D434C;
   --lit-muted:#4F5763; --lit-line:#E3E6EA; --lit-border:#C9CED5; --lit-accent:#B5541F; --lit-accent-deep:#8E3F14;
   --lit-copper:#CC6C38; --lit-tint:#FBEFE7; --lit-dark:#1D2126; }
-.gradio-container { background: var(--lit-bg) !important; max-width: 1280px !important; color: var(--lit-ink);
+.gradio-container { background: var(--lit-bg) !important; max-width: 1280px !important; margin-inline: auto !important; color: var(--lit-ink);
   font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif !important; }
 footer { display: none !important; }
+.lit-html, .lit-html > .html-container, .lit-html .prose { padding: 0 !important; }
 .lit-top { position: relative; overflow: hidden; background: var(--lit-surface); border: 1px solid var(--lit-line); border-radius: 12px;
   padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .lit-brand { display: flex; align-items: center; gap: 12px; } .lit-brand img { height: 44px; width: auto; }
@@ -36,9 +37,17 @@ footer { display: none !important; }
 .lit-sponsor img { height: 26px; width: auto; } .lit-sponsor em { font-style: normal; color: var(--lit-muted); }
 .lit-sponsor:hover { border-color: var(--lit-accent); } .lit-sponsor b { color: var(--lit-ink); }
 .lit-sponsor a, .lit-foot a { color: var(--lit-accent); text-decoration: none; font-weight: 600; } .lit-sponsor a:hover, .lit-foot a:hover { color: var(--lit-accent-deep); }
-.lit-kerf { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--lit-copper); transform-origin: left; animation: litkerf 6s linear infinite; }
-@keyframes litkerf { 0% { transform: scaleX(0) } 85% { transform: scaleX(1) } 100% { transform: scaleX(1); opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .lit-kerf { animation: none; } }
+.lit-kerf { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--lit-copper); transform-origin: left;
+  animation: litdraw 1.2s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes litdraw { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+body.lit-busy .lit-kerf { animation: litkerf 1.6s linear infinite; }
+@keyframes litkerf { 0% { transform: scaleX(0) } 80% { transform: scaleX(1) } 100% { transform: scaleX(1); opacity: .25 } }
+.lit-status { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--lit-accent-deep); font-weight: 600; }
+body.lit-busy .lit-status { display: inline-flex; }
+.lit-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--lit-border); border-top-color: var(--lit-accent); animation: litspin 1s linear infinite; }
+@keyframes litspin { to { transform: rotate(360deg) } }
+.lit-enter { animation: litfade .35s ease-out both; } @keyframes litfade { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .lit-kerf, body.lit-busy .lit-kerf, .lit-spin, .lit-enter { animation: none !important; } }
 .lit-hero { background: var(--lit-surface); border-radius: 12px; padding: clamp(18px, 3vw, 32px); }
 .lit-eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--lit-accent); font-weight: 600; }
 .lit-hero h1 { font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; margin: 6px 0 8px; color: var(--lit-ink); text-wrap: balance; }
@@ -47,6 +56,7 @@ footer { display: none !important; }
 .lit-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--lit-surface-2); color: var(--lit-ink-2); font-size: 14px; }
 .lit-steps li b { width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--lit-accent); color: #fff; font-size: 12px; }
 .lit-card { background: var(--lit-surface) !important; border-radius: 10px !important; border: 0 !important; padding: 16px !important; }
+.lit-card .progress-text, .lit-card .progress-level-inner { font-family: 'IBM Plex Sans', system-ui, sans-serif !important; font-size: 14px; color: var(--lit-ink-2); }
 .lit-legend { font-size: 13px; color: var(--lit-muted); } .lit-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid var(--lit-border); }
 .lit-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px; color: var(--lit-muted); font-size: 13px; }
 .lit-foot img { height: 34px; width: auto; }
@@ -72,17 +82,25 @@ def _theme():
         button_secondary_background_fill="#FFFFFF", button_secondary_border_color="#C9CED5", button_secondary_text_color="#16191D",
         link_text_color="#B5541F", link_text_color_hover="#8E3F14")
 
-TOP = f"""<div class="lit-top"><div class="lit-brand"><img src="{LOGO}" alt="{SP_NAME}">
+TOP = f"""<div class="lit-top lit-enter"><div class="lit-brand"><img src="{LOGO}" alt="{SP_NAME}">
 <div><b>Laser portrait plates</b><span>Face photo → one-piece steel plate → DXF</span></div></div>
+<span class="lit-status" role="status" aria-live="polite"><span class="lit-spin"></span>Making plates…</span>
 <a class="lit-sponsor" href="{sponsor.URL or '#'}" target="_blank" rel="noopener"><img src="{LOGO}" alt=""><span><em>Official sponsor</em> · <b>{SP_NAME}</b></span></a>
 <div class="lit-kerf"></div></div>"""
-HERO = """<div class="lit-hero"><span class="lit-eyebrow">LIT · Portrait plates</span>
+HERO = """<div class="lit-hero lit-enter"><span class="lit-eyebrow">LIT · Portrait plates</span>
 <h1>From a face photo to a steel portrait you can cut today</h1>
 <p>Every result is a single connected plate with LINE and ARC only, checked before you see it. All plates are shown, unranked: you pick one.
 A CAD designer may touch it up for a few minutes before cutting.</p>
 <ol class="lit-steps"><li><b>1</b>Photo</li><li><b>2</b>Drawings</li><li><b>3</b>Steel plates</li><li><b>4</b>Pick &amp; download DXF</li></ol></div>"""
 FOOT = f"""<div class="lit-foot"><img src="{LOGO}" alt="{SP_NAME}"><span>Official sponsor: {SP_LINK}</span>
 <span>·</span>{FB_LINK}<span>·</span><a href="https://github.com/YassineBenSaid329/laser-portrait-plates" target="_blank" rel="noopener">Source &amp; paper (MIT)</a></div>"""
+
+BUSY_ON = """(...a) => { const w = window; clearTimeout(w.__litOff); w.__litT0 = null;
+  w.__litOn = setTimeout(() => { document.body.classList.add('lit-busy'); w.__litT0 = Date.now(); }, 300); return a; }"""
+BUSY_OFF = """() => { const w = window; clearTimeout(w.__litOn);
+  if (w.__litT0 === null || w.__litT0 === undefined) return;
+  const left = Math.max(0, 600 - (Date.now() - w.__litT0));
+  w.__litOff = setTimeout(() => document.body.classList.remove('lit-busy'), left); }"""
 
 def _run(photo, drawings, styles, n_seeds, d, thk, key, progress=gr.Progress()):
     out = tempfile.mkdtemp(prefix="lpp_"); logs = []
@@ -91,19 +109,21 @@ def _run(photo, drawings, styles, n_seeds, d, thk, key, progress=gr.Progress()):
         files = [f if isinstance(f, str) else f.name for f in drawings]
     elif photo:
         if not styles: raise gr.Error("Pick at least one style.")
-        progress(0.05, desc="Drawing (FLUX.2 klein via API)...")
-        files = draw(photo, os.path.join(out, "draw"), styles, list(range(int(n_seeds))), key=(key or "").strip() or None, log=log)
+        progress(0.02, desc="Sending the photo to the drawing model…")
+        files = draw(photo, os.path.join(out, "draw"), styles, list(range(int(n_seeds))), key=(key or "").strip() or None, log=log,
+                     step=lambda k, n, msg: progress(0.02 + 0.48 * k / n, desc=msg))
         if not files: raise gr.Error("No drawing came back: " + " | ".join(logs[-2:]))
     else:
         raise gr.Error("Upload a photo, or your own drawings.")
-    progress(0.4, desc=f"Converting {len(files)} drawings to plates...")
-    res, sheet, zp = convert_all(files, out, float(d), float(thk), log=log)
+    base, span = (0.5, 0.48) if not drawings else (0.02, 0.96)
+    res, sheet, zp = convert_all(files, out, float(d), float(thk), log=log, step=lambda k, n, msg: progress(base + span * k / n, desc=msg))
+    progress(1.0, desc="Done")
     gallery = [(r["preview"], f"{i + 1}. {r['name']}" + ("" if r["ok"] else " (FAILED CHECKS)")) for i, r in enumerate(res)]
     dxfs = [r["dxf"] for r in res if r["ok"]]
     return gallery, [zp] + dxfs, "\n".join(logs)
 
 with gr.Blocks(title="Laser portrait plates · LIT") as app:
-    gr.HTML(TOP); gr.HTML(HERO)
+    gr.HTML(TOP, elem_classes="lit-html"); gr.HTML(HERO, elem_classes="lit-html")
     with gr.Row(equal_height=False):
         with gr.Column(scale=1, elem_classes="lit-card"):
             photo = gr.Image(type="filepath", label="Face photo (plain background works best)")
@@ -120,8 +140,13 @@ with gr.Blocks(title="Laser portrait plates · LIT") as app:
             gal = gr.Gallery(show_label=False, columns=3, height=640, object_fit="contain")
             files = gr.File(label="Downloads: zip of all passing DXFs + each DXF", file_count="multiple")
             logbox = gr.Textbox(label="Log", lines=6)
-    gr.HTML(FOOT)
-    go.click(_run, [photo, drawings, styles, n_seeds, d, thk, key], [gal, files, logbox])
+    gr.HTML(FOOT, elem_classes="lit-html")
+    # lock the button while running (no double runs), one progress bar on the gallery, busy state with delay + minimum time
+    ev = go.click(lambda: gr.update(interactive=False, value="Making plates…"), None, go, js=BUSY_ON, queue=False)
+    ev = ev.then(_run, [photo, drawings, styles, n_seeds, d, thk, key], [gal, files, logbox], show_progress_on=[gal])
+    reset = lambda: gr.update(interactive=True, value="Make plates")
+    ev.success(reset, None, go, js=BUSY_OFF, queue=False)            # finished
+    ev.failure(reset, None, go, js=BUSY_OFF, queue=False)            # error (e.g. no photo): never leave the app looking stuck
 
 def main():
     kw = dict(server_name=os.environ.get("LPP_HOST", "127.0.0.1"), server_port=int(os.environ.get("LPP_PORT", 7860)))

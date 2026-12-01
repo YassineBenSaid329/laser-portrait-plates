@@ -61,13 +61,8 @@ def sheet(results, path):
     rows = [np.hstack([r_, np.full((r_.shape[0], rows[0].shape[1] - r_.shape[1], 3), 255, np.uint8)]) for r_ in rows]
     cv2.imwrite(path, np.vstack(rows)); return path
 
-def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print, step=None):
-    os.makedirs(out, exist_ok=True); drawings = sorted(drawings); res = []
-    for k, f in enumerate(drawings):
-        nm = os.path.splitext(os.path.basename(f))[0]
-        sub = (lambda fr, msg, k=k, nm=nm: step(k + fr, len(drawings), f"Plate {k + 1} of {len(drawings)} ({nm}): {msg}")) if step else None
-        r = convert_one(f, out, d, thk, spike, log=log, sub=sub)
-        if r: res.append(r)
+def finish(res, out):
+    """results.json, SHEET.png and plates_dxf.zip for the plates made so far."""
     json.dump(res, open(os.path.join(out, "results.json"), "w"), indent=1)
     sp = sheet(res, os.path.join(out, "SHEET.png"))
     zp = os.path.join(out, "plates_dxf.zip")
@@ -75,6 +70,22 @@ def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print, step=None
         for r in res:
             if r["ok"]: z.write(r["dxf"], os.path.basename(r["dxf"]))
         if sp: z.write(sp, "SHEET.png")
+    return sp, zp
+
+def run_dir(base=None):
+    """A permanent, dated folder for one run (default ~/lpp_runs/), never the system temp folder."""
+    import datetime
+    base = base or os.environ.get("LPP_RUNS") or os.path.join(os.path.expanduser("~"), "lpp_runs")
+    d = os.path.join(base, datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")); os.makedirs(d, exist_ok=True); return d
+
+def convert_all(drawings, out, d=300.0, thk=1.0, spike=2.2, log=print, step=None):
+    os.makedirs(out, exist_ok=True); drawings = sorted(drawings); res = []
+    for k, f in enumerate(drawings):
+        nm = os.path.splitext(os.path.basename(f))[0]
+        sub = (lambda fr, msg, k=k, nm=nm: step(k + fr, len(drawings), f"Plate {k + 1} of {len(drawings)} ({nm}): {msg}")) if step else None
+        r = convert_one(f, out, d, thk, spike, log=log, sub=sub)
+        if r: res.append(r)
+    sp, zp = finish(res, out)
     return res, sp, zp
 
 def main(argv=None):

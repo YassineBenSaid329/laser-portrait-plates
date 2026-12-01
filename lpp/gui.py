@@ -3,10 +3,10 @@
   lpp-gui            (or: python -m lpp.gui)   -> opens http://127.0.0.1:7860
 The API key typed here stays in memory for that run only; it is never saved.
 """
-import os, sys, base64, tempfile, inspect
+import os, sys, base64, shutil, inspect
 import gradio as gr
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from pipeline import convert_all
+from pipeline import convert_one, finish, run_dir
 from draw_api import draw
 import sponsor
 
@@ -103,24 +103,46 @@ BUSY_OFF = """() => { const w = window; clearTimeout(w.__litOn);
   w.__litOff = setTimeout(() => document.body.classList.remove('lit-busy'), left); }"""
 
 def _run(photo, drawings, styles, n_seeds, d, thk, key, progress=gr.Progress()):
-    out = tempfile.mkdtemp(prefix="lpp_"); logs = []
+    """Generator: results appear on screen as soon as they exist; everything is written to a permanent run folder."""
+    out = run_dir(); logs = [f"Saving everything to {out}"]
     log = lambda s: logs.append(s)
+    view = lambda items, files=None: (items, files or [], "\n".join(logs))
     if drawings:
-        files = [f if isinstance(f, str) else f.name for f in drawings]
+        files = []
+        os.makedirs(os.path.join(out, "draw"), exist_ok=True)
+        for f in drawings:                                   # keep a copy of the given drawings with the run
+            src = f if isinstance(f, str) else f.name; dst = os.path.join(out, "draw", os.path.basename(src))
+            shutil.copy(src, dst); files.append(dst)
     elif photo:
         if not styles: raise gr.Error("Pick at least one style.")
+        files = []; seeds = list(range(int(n_seeds))); total = len(styles) * len(seeds); k = 0
         progress(0.02, desc="Sending the photo to the drawing model…")
-        files = draw(photo, os.path.join(out, "draw"), styles, list(range(int(n_seeds))), key=(key or "").strip() or None, log=log,
-                     step=lambda k, n, msg: progress(0.02 + 0.48 * k / n, desc=msg))
+        for st in styles:                                    # one drawing at a time so each one shows (and is saved) at once
+            for sd in seeds:
+                progress(0.02 + 0.48 * k / total, desc=f"Drawing {k + 1} of {total} ({st}, seed {sd})")
+                files += draw(photo, os.path.join(out, "draw"), [st], [sd], key=(key or "").strip() or None, log=log)
+                k += 1
+                yield view([(f, "drawing: " + os.path.splitext(os.path.basename(f))[0]) for f in files])
         if not files: raise gr.Error("No drawing came back: " + " | ".join(logs[-2:]))
     else:
         raise gr.Error("Upload a photo, or your own drawings.")
     base, span = (0.5, 0.48) if not drawings else (0.02, 0.96)
-    res, sheet, zp = convert_all(files, out, float(d), float(thk), log=log, step=lambda k, n, msg: progress(base + span * k / n, desc=msg))
-    progress(1.0, desc="Done")
-    gallery = [(r["preview"], f"{i + 1}. {r['name']}" + ("" if r["ok"] else " (FAILED CHECKS)")) for i, r in enumerate(res)]
-    dxfs = [r["dxf"] for r in res if r["ok"]]
-    return gallery, [zp] + dxfs, "\n".join(logs)
+    res, files = [], sorted(files)
+    yield view([(g, "drawing (plate coming): " + os.path.splitext(os.path.basename(g))[0]) for g in files])
+    for k, f in enumerate(files):
+        nm = os.path.splitext(os.path.basename(f))[0]
+        sub = lambda fr, msg, k=k, nm=nm: progress(base + span * (k + fr) / len(files), desc=f"Plate {k + 1} of {len(files)} ({nm}): {msg}")
+        r = convert_one(f, out, float(d), float(thk), log=log, sub=sub)
+        if r: res.append(r)
+        done = {os.path.splitext(os.path.basename(x["dxf"]))[0].split("_D")[0] for x in res}
+        items = [(x["preview"], f"{i + 1}. {x['name']}" + ("" if x["ok"] else " (FAILED CHECKS)")) for i, x in enumerate(res)]
+        items += [(g, "drawing (plate coming): " + os.path.splitext(os.path.basename(g))[0]) for g in files[k + 1:]]
+        yield view(items, [x["dxf"] for x in res if x["ok"]])
+    progress(0.99, desc="Packing the DXFs…")
+    sheet_png, zp = finish(res, out)
+    log(f"Done: {sum(r['ok'] for r in res)}/{len(res)} plates passed. Folder: {out}")
+    yield view([(x["preview"], f"{i + 1}. {x['name']}" + ("" if x["ok"] else " (FAILED CHECKS)")) for i, x in enumerate(res)],
+               [zp] + [x["dxf"] for x in res if x["ok"]])
 
 with gr.Blocks(title="Laser portrait plates · LIT") as app:
     gr.HTML(TOP, elem_classes="lit-html"); gr.HTML(HERO, elem_classes="lit-html")

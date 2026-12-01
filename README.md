@@ -54,7 +54,11 @@ lpp-gui                           # opens http://127.0.0.1:7860
 ![The web app](docs/app_screenshot.png)
 
 Upload a photo, choose the styles and how many drawings per style, enter your OpenRouter key (kept in memory
-only), press **Make plates**. You get every plate on screen and a zip of the DXFs. Already have drawings?
+only), press **Make plates**. Drawings appear as soon as they arrive and each plate replaces its drawing when it is
+ready (about 10–25 s per plate on a laptop). Every run is saved in its own folder, **`~/lpp_runs/<date_time>/`**
+(`draw/` the paid drawings, `plates/` the DXFs and previews, `SHEET.png`, `plates_dxf.zip`), so nothing is lost if the
+app or the browser closes; re-convert a run's drawings for free with `lpp convert ~/lpp_runs/<run>/draw out/`.
+Set `LPP_RUNS` to use another folder. Already have drawings?
 Open *"Already have drawings?"* and upload them instead: no key needed.
 
 ### Command line

@@ -204,6 +204,11 @@ style costs about US$0.12 on the API, or about 20–25 minutes on a free Kaggle 
   globally (minimum spanning tree / matching, [1], [3]).
 * **Likeness metric.** ArcFace similarity tracks identity, not cleanliness; a perceptual measure of "noise as
   a designer sees it" is open.
+* **Prompts must not describe the sitter.** The first public prompts were tuned on one face and named its features
+  ("hair and beard", "the same man"): every input, including a child, came back as a bearded man. A second attempt that
+  allowed for features ("long hair or a headscarf may fall below the chin", "never add a beard") gave everyone long hair
+  and some a beard: naming a feature, even to exclude it, plants it. V1.0.1 prompts describe only the style and ask to keep
+  the exact person; they are checked on four different faces before each release.
 * **Seeds.** Hosted APIs do not reproduce a seed; the answer is a few drawings per style and a human pick.
 * **One machine, one material so far.** Limits are set for 1 mm mild steel on a fibre laser; other
   thicknesses scale the web and hole limits but are not yet validated by cutting tests.

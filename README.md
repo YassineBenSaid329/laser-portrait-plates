@@ -117,6 +117,15 @@ every loose stroke by **continuing it from its end** until it touches another li
 outline (Potrace) and fits tangent arcs and lines; `verify.py`, `dropcheck.py` and `cutstats.py` check every
 DXF. Details and measurements: [the paper](paper/PAPER.md).
 
+## Tested on different faces
+
+![Four faces, four plates each](docs/prompt_test_4_faces.png)
+
+The prompts describe only the drawing style and say "keep this exact person": they never name hair, beards or head
+coverings, because naming a feature makes the model draw it on everyone. Every prompt change is checked on at least
+four different faces (bearded man, child, older man with glasses, woman in a hijab; all but the author are synthetic,
+AI-generated faces) before release.
+
 ## Examples
 
 `examples/`: the author's photo, two drawings (sten, comic) and their DXFs/previews.
